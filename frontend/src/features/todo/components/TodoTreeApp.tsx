@@ -11,9 +11,11 @@ import {
 } from "@mantine/core";
 import { WarningCircleIcon } from "@phosphor-icons/react";
 import { useTodoTree } from "../hooks/useTodoTree";
+import { useTodoMutations } from "../hooks/useTodoMutations";
 
 export const TodoTreeApp = () => {
   const { todoTrees, isLoading, error } = useTodoTree();
+  const { addTodo, addError } = useTodoMutations();
 
   // ローディング画面
   if (isLoading) {
