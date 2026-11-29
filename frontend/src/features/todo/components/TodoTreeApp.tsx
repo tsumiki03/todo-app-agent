@@ -18,6 +18,10 @@ export const TodoTreeApp = () => {
   const { todoTrees, isLoading, error } = useTodoTree();
   const { addTodo, addError } = useTodoMutations();
 
+  const handleAddTodo = async (title: string, description?: string): Promise<void> => {
+    await addTodo(title, description);
+  };
+
   // ローディング画面
   if (isLoading) {
     return (
@@ -63,7 +67,7 @@ export const TodoTreeApp = () => {
         )}
 
         {/* タスク入力フォーム */}
-        <TodoInput onAdd={addTodo} />
+        <TodoInput onAdd={handleAddTodo} />
 
         <Divider my="md" label="タスク一覧" labelPosition="center" />
 

@@ -34,6 +34,8 @@ export const TodoInput = ({ onAdd }: TodoInputProps) => {
       await onAdd(values.title, values.description !== "" ? values.description : undefined);
       // 送信成功後にフォームを初期化
       form.reset();
+    } catch {
+      // 入力を保持し、追加エラーの表示は呼び出し元の画面に任せる
     } finally {
       setIsSubmitting(false);
     }

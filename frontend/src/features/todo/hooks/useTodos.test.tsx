@@ -1,9 +1,13 @@
 import { renderHook, waitFor, act } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
+import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
 import { useTodos } from "./useTodos";
 import { resetMockTodos } from "../../../mocks/handlers";
+import { server } from "../../../mocks/node";
+
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
 
 // テストごとに独立した QueryClient と Provider ラッパーを作成するヘルパー関数
 const createWrapper = () => {
@@ -87,6 +91,23 @@ describe("useTodos (TanStack Query)", () => {
     });
 
     expect(result.current.todos.slice(1).map((todo) => todo.id)).toEqual([101, 1]);
+  });
+
+  test("追加に失敗したとき、一覧取得エラーとは別に追加エラーを返すこと", async () => {
+    server.use(http.post(`${BASE_URL}/api/todo/`, () => new HttpResponse(null, { status: 500 })));
+    const { result } = renderHook(() => useTodos(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    await act(async () => {
+      await expect(result.current.addTodo("New Task")).rejects.toThrow();
+    });
+
+    await waitFor(() => {
+      expect(result.current.addError).toBe("Request failed with status code 500");
+    });
+    expect(result.current.error).toBeNull();
   });
 
   test("toggleTodo を呼び出すと、指定したTodoの is_done が反転すること", async () => {
