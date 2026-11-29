@@ -15,7 +15,8 @@ import { TodoInput } from "./TodoInput";
 import { TodoItem } from "./TodoItem";
 
 export const TodoApp = () => {
-  const { todos, isLoading, error, addTodo, updateTodo, toggleTodo, deleteTodo } = useTodos();
+  const { todos, isLoading, error, addError, addTodo, updateTodo, toggleTodo, deleteTodo } =
+    useTodos();
 
   // ローディング画面
   if (isLoading) {
@@ -44,6 +45,19 @@ export const TodoApp = () => {
             mb="md"
           >
             {error}
+          </Alert>
+        )}
+
+        {addError && (
+          <Alert
+            variant="light"
+            color="red"
+            title="タスク追加でエラーが発生しました"
+            icon={<WarningCircleIcon size={20} />}
+            radius="md"
+            mb="md"
+          >
+            {addError}
           </Alert>
         )}
 

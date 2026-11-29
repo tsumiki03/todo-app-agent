@@ -74,11 +74,19 @@ export const useTodos = () => {
   // エラーメッセージの文字列抽出（必要に応じて整形）
   const errorMessage =
     queryError instanceof Error ? queryError.message : queryError ? "failed to fetch Todos" : null;
+  const addMutationError = createMutation.error;
+  const addError =
+    addMutationError instanceof Error
+      ? addMutationError.message
+      : addMutationError
+        ? "failed to add todo"
+        : null;
 
   return {
     todos,
     isLoading,
     error: errorMessage,
+    addError,
     addTodo,
     updateTodo,
     toggleTodo,

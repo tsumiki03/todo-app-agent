@@ -11,9 +11,16 @@ import {
 } from "@mantine/core";
 import { WarningCircleIcon } from "@phosphor-icons/react";
 import { useTodoTree } from "../hooks/useTodoTree";
+import { useTodoMutations } from "../hooks/useTodoMutations";
+import { TodoInput } from "./TodoInput";
 
 export const TodoTreeApp = () => {
   const { todoTrees, isLoading, error } = useTodoTree();
+  const { addTodo, addError } = useTodoMutations();
+
+  const handleAddTodo = async (title: string, description?: string): Promise<void> => {
+    await addTodo(title, description);
+  };
 
   // ローディング画面
   if (isLoading) {
@@ -31,12 +38,12 @@ export const TodoTreeApp = () => {
           Todo tree app
         </Title>
 
-        {/* エラー表示 */}
+        {/* 一覧取得エラー表示 */}
         {error && (
           <Alert
             variant="light"
             color="red"
-            title="エラーが発生しました"
+            title="一覧取得でエラーが発生しました"
             icon={<WarningCircleIcon size={20} />}
             radius="md"
             mb="md"
@@ -44,6 +51,23 @@ export const TodoTreeApp = () => {
             {error}
           </Alert>
         )}
+
+        {/* タスク追加エラー表示 */}
+        {addError && (
+          <Alert
+            variant="light"
+            color="red"
+            title="タスク追加でエラーが発生しました"
+            icon={<WarningCircleIcon size={20} />}
+            radius="md"
+            mb="md"
+          >
+            {addError}
+          </Alert>
+        )}
+
+        {/* タスク入力フォーム */}
+        <TodoInput onAdd={handleAddTodo} />
 
         <Divider my="md" label="タスク一覧" labelPosition="center" />
 
