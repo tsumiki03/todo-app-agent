@@ -15,7 +15,11 @@ import { useState } from "react";
 import type { Todo } from "../types";
 import { useTodoMutations } from "../hooks/useTodoMutations";
 
-export const TodoTreeRow = (todo: Todo) => {
+type TodoTreeRowProps = {
+  todo: Pick<Todo, "id" | "title" | "description" | "is_done">
+};
+
+export const TodoTreeRow = ({ todo }: TodoTreeRowProps) => {
   const {
     updateTodo: _updateTodo, 
     deleteTodo: _deleteTodo, 
