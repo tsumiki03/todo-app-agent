@@ -21,8 +21,8 @@ type TodoTreeRowProps = {
 
 export const TodoTreeRow = ({ todo }: TodoTreeRowProps) => {
   const {
-    updateTodo: _updateTodo, 
-    deleteTodo: _deleteTodo, 
+    updateTodo, 
+    deleteTodo,
     isUpdating,
     isDeleting,
     updateError: _updateError, 
@@ -31,16 +31,33 @@ export const TodoTreeRow = ({ todo }: TodoTreeRowProps) => {
   const [editTitle, setEditTitle] = useState(todo.title);
   const [editDesc, setEditDesc] = useState(todo.description || "");
 
+
+  const handleToggleTodo = async () => {
+    await updateTodo(todo.id, {is_done: !todo.is_done });
+  };
+
+  const handleUpdateTodo = async () => {
+    await updateTodo(todo.id, {
+      title: editTitle.trim(),
+      description: editDesc.trim(),
+    });
+  };
+
+  const handleDeleteTodo = async () => {
+    await deleteTodo(todo.id);
+  };
+
   return (
     <Paper shadow="xs" radius="md" withBorder mb="sm">
       <Group align="flex-start" gap="sm" p="sm">
         {/* 完了チェックボックス */}
         <Checkbox
           checked={todo.is_done}
-          onChange={() => {}}
+          onChange={handleToggleTodo}
           size="md"
           mt={6}
           aria-label="Toggle todo completion"
+          disabled={isUpdating || isDeleting}
         />
 
         {/* 折りたたみ詳細アコーディオン */}
@@ -81,9 +98,10 @@ export const TodoTreeRow = ({ todo }: TodoTreeRowProps) => {
                       variant="light"
                       color="red"
                       size="lg"
-                      onClick={() => {}}
+                      onClick={handleDeleteTodo}
                       loading={isDeleting}
                       title="削除"
+                      disabled={isUpdating || isDeleting}
                     >
                       <TrashIcon size={18} />
                     </ActionIcon>
@@ -94,9 +112,9 @@ export const TodoTreeRow = ({ todo }: TodoTreeRowProps) => {
                       color="blue"
                       size="xs"
                       leftSection={<CheckIcon size={16} />}
-                      onClick={() => {}}
+                      onClick={handleUpdateTodo}
                       loading={isUpdating}
-                      disabled={!editTitle.trim()}
+                      disabled={!editTitle.trim() || isUpdating || isDeleting}
                     >
                       保存
                     </Button>
