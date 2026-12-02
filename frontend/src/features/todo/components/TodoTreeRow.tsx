@@ -105,6 +105,20 @@ export const TodoTreeRow = ({ todo }: TodoTreeRowProps) => {
                     size="sm"
                   />
 
+                  {/* 削除エラー表示 */}
+                  {deleteError && (
+                    <Alert
+                      variant="light"
+                      color="red"
+                      title="削除でエラーが発生しました"
+                      icon={<WarningCircleIcon size={20} />}
+                      radius="md"
+                      mb="md"
+                    >
+                      {deleteError}
+                    </Alert>
+                  )}
+
                   <Group justify="space-between" pt="xs">
                     {/* 削除ボタン (赤色の ActionIcon または Button) */}
                     <ActionIcon
@@ -118,21 +132,6 @@ export const TodoTreeRow = ({ todo }: TodoTreeRowProps) => {
                     >
                       <TrashIcon size={18} />
                     </ActionIcon>
-
-
-                    {/* 削除エラー表示 */}
-                    {deleteError && (
-                      <Alert
-                        variant="light"
-                        color="red"
-                        title="削除でエラーが発生しました"
-                        icon={<WarningCircleIcon size={20} />}
-                        radius="md"
-                        mb="md"
-                      >
-                        {deleteError}
-                      </Alert>
-                    )}
 
                     {/* 保存ボタン */}
                     <Button
