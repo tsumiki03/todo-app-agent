@@ -1,6 +1,7 @@
 import {
   Accordion,
   ActionIcon,
+  Alert,
   Box,
   Button,
   Checkbox,
@@ -10,7 +11,7 @@ import {
   Textarea,
   TextInput,
 } from "@mantine/core";
-import { TrashIcon, CheckIcon } from "@phosphor-icons/react";
+import { TrashIcon, CheckIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import type { Todo } from "../types";
 import { useTodoMutations } from "../hooks/useTodoMutations";
@@ -25,8 +26,8 @@ export const TodoTreeRow = ({ todo }: TodoTreeRowProps) => {
     deleteTodo,
     isUpdating,
     isDeleting,
-    updateError: _updateError, 
-    deleteError: _deleteError 
+    updateError, 
+    deleteError 
   } = useTodoMutations();
   const [editTitle, setEditTitle] = useState(todo.title);
   const [editDesc, setEditDesc] = useState(todo.description || "");
@@ -105,6 +106,34 @@ export const TodoTreeRow = ({ todo }: TodoTreeRowProps) => {
                     >
                       <TrashIcon size={18} />
                     </ActionIcon>
+
+                    {/* 更新エラー表示 */}
+                    {updateError && (
+                      <Alert
+                        variant="light"
+                        color="red"
+                        title="更新でエラーが発生しました"
+                        icon={<WarningCircleIcon size={20} />}
+                        radius="md"
+                        mb="md"
+                      >
+                        {updateError}
+                      </Alert>
+                    )}
+
+                    {/* 削除エラー表示 */}
+                    {deleteError && (
+                      <Alert
+                        variant="light"
+                        color="red"
+                        title="削除でエラーが発生しました"
+                        icon={<WarningCircleIcon size={20} />}
+                        radius="md"
+                        mb="md"
+                      >
+                        {deleteError}
+                      </Alert>
+                    )}
 
                     {/* 保存ボタン */}
                     <Button
