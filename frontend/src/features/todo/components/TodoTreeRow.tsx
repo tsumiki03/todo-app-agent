@@ -111,9 +111,8 @@ export const TodoTreeRow = ({ todo }: TodoTreeRowProps) => {
                       variant="light"
                       color="red"
                       title="削除でエラーが発生しました"
-                      icon={<WarningCircleIcon size={20} />}
+                      icon={<WarningCircleIcon size={16} />}
                       radius="md"
-                      mb="md"
                     >
                       {deleteError}
                     </Alert>
@@ -156,9 +155,9 @@ export const TodoTreeRow = ({ todo }: TodoTreeRowProps) => {
               variant="light"
               color="red"
               title="更新でエラーが発生しました"
-              icon={<WarningCircleIcon size={20} />}
+              icon={<WarningCircleIcon size={16} />}
               radius="md"
-              mb="md"
+              mt="xs"
             >
               {updateError}
             </Alert>
