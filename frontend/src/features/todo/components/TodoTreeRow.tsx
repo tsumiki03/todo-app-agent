@@ -34,18 +34,30 @@ export const TodoTreeRow = ({ todo }: TodoTreeRowProps) => {
 
 
   const handleToggleTodo = async () => {
-    await updateTodo(todo.id, {is_done: !todo.is_done });
+    try {
+      await updateTodo(todo.id, {is_done: !todo.is_done });
+    } catch {
+      // フックが保持する updateError を Alert に表示する
+    }
   };
 
   const handleUpdateTodo = async () => {
-    await updateTodo(todo.id, {
-      title: editTitle.trim(),
-      description: editDesc.trim(),
-    });
+    try {
+      await updateTodo(todo.id, {
+        title: editTitle.trim(),
+        description: editDesc.trim(),
+      });
+    } catch {
+      // フックが保持する updateError を Alert に表示する
+    }
   };
 
   const handleDeleteTodo = async () => {
-    await deleteTodo(todo.id);
+    try {
+      await deleteTodo(todo.id);
+    } catch {
+      // フックが保持する deleteError を Alert に表示する
+    }
   };
 
   return (
