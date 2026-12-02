@@ -107,19 +107,6 @@ export const TodoTreeRow = ({ todo }: TodoTreeRowProps) => {
                       <TrashIcon size={18} />
                     </ActionIcon>
 
-                    {/* 更新エラー表示 */}
-                    {updateError && (
-                      <Alert
-                        variant="light"
-                        color="red"
-                        title="更新でエラーが発生しました"
-                        icon={<WarningCircleIcon size={20} />}
-                        radius="md"
-                        mb="md"
-                      >
-                        {updateError}
-                      </Alert>
-                    )}
 
                     {/* 削除エラー表示 */}
                     {deleteError && (
@@ -152,6 +139,19 @@ export const TodoTreeRow = ({ todo }: TodoTreeRowProps) => {
               </Accordion.Panel>
             </Accordion.Item>
           </Accordion>
+          {/* 更新エラー表示 */}
+          {updateError && (
+            <Alert
+              variant="light"
+              color="red"
+              title="更新でエラーが発生しました"
+              icon={<WarningCircleIcon size={20} />}
+              radius="md"
+              mb="md"
+            >
+              {updateError}
+            </Alert>
+          )}
         </Box>
       </Group>
     </Paper>
