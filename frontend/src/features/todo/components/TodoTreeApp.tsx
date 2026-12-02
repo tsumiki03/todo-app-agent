@@ -82,7 +82,6 @@ export const TodoTreeApp = () => {
               )
             : todoTrees.map((parent) => (
                 <Paper key={parent.id} withBorder p="md" radius="md">
-                  <Text fw={700}>{parent.title}</Text>
                   <TodoTreeRow todo={parent}></TodoTreeRow>
                   {parent.subtasks.length > 0 && (
                     <Stack
