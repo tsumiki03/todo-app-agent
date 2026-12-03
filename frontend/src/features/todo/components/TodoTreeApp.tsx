@@ -13,6 +13,7 @@ import { WarningCircleIcon } from "@phosphor-icons/react";
 import { useTodoTree } from "../hooks/useTodoTree";
 import { useTodoMutations } from "../hooks/useTodoMutations";
 import { TodoInput } from "./TodoInput";
+import { TodoTreeRow } from "./TodoTreeRow";
 
 export const TodoTreeApp = () => {
   const { todoTrees, isLoading, error } = useTodoTree();
@@ -81,7 +82,7 @@ export const TodoTreeApp = () => {
               )
             : todoTrees.map((parent) => (
                 <Paper key={parent.id} withBorder p="md" radius="md">
-                  <Text fw={700}>{parent.title}</Text>
+                  <TodoTreeRow todo={parent}></TodoTreeRow>
                   {parent.subtasks.length > 0 && (
                     <Stack
                       component="ul"
@@ -94,7 +95,7 @@ export const TodoTreeApp = () => {
                     >
                       {parent.subtasks.map((child) => (
                         <li key={child.id}>
-                          <Text>{child.title}</Text>
+                          <TodoTreeRow todo={child}></TodoTreeRow>
                         </li>
                       ))}
                     </Stack>
