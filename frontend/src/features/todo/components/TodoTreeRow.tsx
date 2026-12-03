@@ -17,25 +17,18 @@ import type { Todo } from "../types";
 import { useTodoMutations } from "../hooks/useTodoMutations";
 
 type TodoTreeRowProps = {
-  todo: Pick<Todo, "id" | "title" | "description" | "is_done">
+  todo: Pick<Todo, "id" | "title" | "description" | "is_done">;
 };
 
 export const TodoTreeRow = ({ todo }: TodoTreeRowProps) => {
-  const {
-    updateTodo, 
-    deleteTodo,
-    isUpdating,
-    isDeleting,
-    updateError, 
-    deleteError 
-  } = useTodoMutations();
+  const { updateTodo, deleteTodo, isUpdating, isDeleting, updateError, deleteError } =
+    useTodoMutations();
   const [editTitle, setEditTitle] = useState(todo.title);
   const [editDesc, setEditDesc] = useState(todo.description || "");
 
-
   const handleToggleTodo = async () => {
     try {
-      await updateTodo(todo.id, {is_done: !todo.is_done });
+      await updateTodo(todo.id, { is_done: !todo.is_done });
     } catch {
       // フックが保持する updateError を Alert に表示する
     }
@@ -165,5 +158,5 @@ export const TodoTreeRow = ({ todo }: TodoTreeRowProps) => {
         </Box>
       </Group>
     </Paper>
-  ); 
+  );
 };
