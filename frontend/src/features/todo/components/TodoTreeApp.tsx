@@ -19,17 +19,45 @@ import { useTodoMutations } from "../hooks/useTodoMutations";
 import { TodoInput } from "./TodoInput";
 import { TodoTreeRow } from "./TodoTreeRow";
 import { TodoBreakdownModal } from "./TodoBreakdownModal";
+import { useTodoBreakdown } from "../hooks/useTodoBreakdown";
+import { useSubtaskEditor } from "../hooks/useSubtaskEditor";
 
 export const TodoTreeApp = () => {
   const { todoTrees, isLoading, error } = useTodoTree();
   const { addTodo, addError } = useTodoMutations();
+
   const [selectedParentId, setSelectedParentId] = useState<number | null>(null); 
   const [opened, { open, close }] = useDisclosure(false);
+
+  const {
+    breakdownTodo,
+    isPending: isPendingBreakdown,
+    error: breakdownError,
+  } = useTodoBreakdown();
+  
+  const {
+    drafts,
+    initializeDrafts,
+    reset: resetSubtaskEdit
+  } = useSubtaskEditor();
+
   const selectedParent = todoTrees.find((parent) => parent.id === selectedParentId);
 
   const handleAddTodo = async (title: string, description?: string): Promise<void> => {
     await addTodo(title, description);
   };
+
+  const handleBreakdown = async (parentId: number) => {
+    setSelectedParentId(parentId);
+    open();
+
+    try {
+      const response = await breakdownTodo(parentId);
+      initializeDrafts(response.subtasks);
+    } catch {
+      // useTodoBreakdown が保持するエラーをモーダルに表示する
+    }
+  } 
 
   // ローディング画面
   if (isLoading) {
@@ -113,10 +141,7 @@ export const TodoTreeApp = () => {
                       justify="center"
                       variant="light"
                       leftSection={<RobotIcon size={20} />}
-                      onClick={() => {
-                          setSelectedParentId(parent.id);
-                          open();
-                      }}
+                      onClick={() => handleBreakdown(parent.id)}
                     >
                       AIタスク分解
                     </Button>
@@ -127,8 +152,14 @@ export const TodoTreeApp = () => {
         <TodoBreakdownModal
           opened={opened} 
           onClose={close} 
-          onExitTransitionEnd={() => setSelectedParentId(null)}
+          onExitTransitionEnd={() => {
+            setSelectedParentId(null);
+            resetSubtaskEdit();
+          }}
           parent={selectedParent}
+          drafts={drafts}
+          isPendingBreakdown={isPendingBreakdown}
+          breakdownError={breakdownError} 
         />
       </Paper>
     </Container>
