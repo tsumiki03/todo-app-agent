@@ -1,5 +1,7 @@
 import {
   Alert,
+  Box,
+  Button,
   Center,
   Container,
   Divider,
@@ -9,15 +11,18 @@ import {
   Text,
   Title,
 } from "@mantine/core";
-import { WarningCircleIcon } from "@phosphor-icons/react";
+import { useDisclosure } from "@mantine/hooks";
+import { WarningCircleIcon, RobotIcon } from "@phosphor-icons/react";
 import { useTodoTree } from "../hooks/useTodoTree";
 import { useTodoMutations } from "../hooks/useTodoMutations";
 import { TodoInput } from "./TodoInput";
 import { TodoTreeRow } from "./TodoTreeRow";
+import { TodoBreakdownModal } from "./TodoBreakdownModal";
 
 export const TodoTreeApp = () => {
   const { todoTrees, isLoading, error } = useTodoTree();
   const { addTodo, addError } = useTodoMutations();
+  const [ opened, { open, close } ] = useDisclosure(false);
 
   const handleAddTodo = async (title: string, description?: string): Promise<void> => {
     await addTodo(title, description);
@@ -100,6 +105,17 @@ export const TodoTreeApp = () => {
                       ))}
                     </Stack>
                   )}
+                  <TodoBreakdownModal opened={opened} onClose={close} parent={parent}/>
+                  <Box style={{ display: "flex", justifyContent: "center" }} pt="xs">
+                    <Button
+                      justify="center"
+                      variant="light"
+                      leftSection={<RobotIcon size={20} />}
+                      onClick={open}
+                    >
+                      AIタスク分解
+                    </Button>
+                  </Box>
                 </Paper>
               ))}
         </Stack>
