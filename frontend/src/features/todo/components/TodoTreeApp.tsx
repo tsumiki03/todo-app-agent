@@ -124,14 +124,12 @@ export const TodoTreeApp = () => {
                 </Paper>
               ))}
         </Stack>
-        {selectedParent && (
-          <TodoBreakdownModal
-            opened={opened} 
-            onClose={close} 
-            onExitTransitionEnd={() => setSelectedParentId(null)}
-            parent={selectedParent}
-          />
-        )}
+        <TodoBreakdownModal
+          opened={opened} 
+          onClose={close} 
+          onExitTransitionEnd={() => setSelectedParentId(null)}
+          parent={selectedParent}
+        />
       </Paper>
     </Container>
   );

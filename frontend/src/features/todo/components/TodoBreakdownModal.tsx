@@ -6,7 +6,7 @@ type TodoBreakdownModalProps =
   opened: boolean;
   onClose: () => void;
   onExitTransitionEnd: () => void;
-  parent: Pick<TodoTree, "id" | "title">;
+  parent: Pick<TodoTree, "id" | "title"> | undefined;
 };
 
 export const TodoBreakdownModal = ({ opened, onClose, onExitTransitionEnd, parent }: TodoBreakdownModalProps) => {
@@ -17,21 +17,25 @@ export const TodoBreakdownModal = ({ opened, onClose, onExitTransitionEnd, paren
       onExitTransitionEnd={onExitTransitionEnd}
       title="AIタスク分解"
     >
-      <Text>{parent.title}</Text>
-      <Group justify="space-between" pt="xs">
-        <Button
-          variant="light"
-          color="red"
-        >
-          キャンセル
-        </Button>
-        <Button
-          variant="light"
-          color="blue"
-        >
-          登録
-        </Button>
-      </Group>
+      {parent && (
+        <>
+          <Text>{parent.title}</Text>
+          <Group justify="space-between" pt="xs">
+            <Button
+              variant="light"
+              color="red"
+            >
+              キャンセル
+            </Button>
+            <Button
+              variant="light"
+              color="blue"
+            >
+              登録
+            </Button>
+          </Group>
+        </>
+      )}
     </Modal>
   );
 };
