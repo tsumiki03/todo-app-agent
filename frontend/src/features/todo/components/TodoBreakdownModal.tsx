@@ -24,6 +24,7 @@ export const TodoBreakdownModal = ({ opened, onClose, onExitTransitionEnd, paren
             <Button
               variant="light"
               color="red"
+              onClick={onClose}
             >
               キャンセル
             </Button>
