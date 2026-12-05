@@ -12,6 +12,7 @@ import {
   Text,
   Title,
 } from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
 import { WarningCircleIcon, RobotIcon } from "@phosphor-icons/react";
 import { useTodoTree } from "../hooks/useTodoTree";
 import { useTodoMutations } from "../hooks/useTodoMutations";
@@ -23,6 +24,7 @@ export const TodoTreeApp = () => {
   const { todoTrees, isLoading, error } = useTodoTree();
   const { addTodo, addError } = useTodoMutations();
   const [selectedParentId, setSelectedParentId] = useState<number | null>(null); 
+  const [opened, { open, close }] = useDisclosure(false);
   const selectedParent = todoTrees.find((parent) => parent.id === selectedParentId);
 
   const handleAddTodo = async (title: string, description?: string): Promise<void> => {
@@ -111,7 +113,10 @@ export const TodoTreeApp = () => {
                       justify="center"
                       variant="light"
                       leftSection={<RobotIcon size={20} />}
-                      onClick={() => setSelectedParentId(parent.id)}
+                      onClick={() => {
+                          setSelectedParentId(parent.id);
+                          open();
+                      }}
                     >
                       AIタスク分解
                     </Button>
@@ -121,8 +126,9 @@ export const TodoTreeApp = () => {
         </Stack>
         {selectedParent && (
           <TodoBreakdownModal
-            opened={true} 
-            onClose={() => setSelectedParentId(null)} 
+            opened={opened} 
+            onClose={close} 
+            onExitTransitionEnd={() => setSelectedParentId(null)}
             parent={selectedParent}
           />
         )}

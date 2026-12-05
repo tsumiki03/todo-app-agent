@@ -5,14 +5,16 @@ type TodoBreakdownModalProps =
 {
   opened: boolean;
   onClose: () => void;
+  onExitTransitionEnd: () => void;
   parent: Pick<TodoTree, "id" | "title">;
 };
 
-export const TodoBreakdownModal = ({ opened, onClose, parent }: TodoBreakdownModalProps) => {
+export const TodoBreakdownModal = ({ opened, onClose, onExitTransitionEnd, parent }: TodoBreakdownModalProps) => {
   return (
     <Modal
       opened={opened}
       onClose={onClose}
+      onExitTransitionEnd={onExitTransitionEnd}
       title="AIタスク分解"
     >
       <Text>{parent.title}</Text>
