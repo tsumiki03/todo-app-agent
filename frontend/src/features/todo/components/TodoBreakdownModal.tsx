@@ -1,9 +1,10 @@
 import {
   Button, 
   Group,
-  LoadingOverlay,
+  Loader,
   Modal, 
   Paper,
+  Stack,
   Text, 
 } from "@mantine/core";
 import type { TodoTree, SubtaskDraft } from "../types";
@@ -37,16 +38,26 @@ export const TodoBreakdownModal = ({
     >
       {parent && (
         <>
-          <LoadingOverlay visible={isPendingBreakdown} loaderProps={{ children: '候補を取得中...' }} />
           <Text>対象タスク: {parent.title}</Text>
-          {
-            drafts.map((draft) => (
-              <Paper key={draft.tempId} withBorder p="md" radius="md">
-                <Text>{draft.title}</Text>
-                <Text>{draft.description}</Text>
-              </Paper>
-            ))
-          }
+
+          <Stack gap="xs" mt="sm">
+            {isPendingBreakdown ? (
+              <Group gap="xs" role="status" justify="center">
+                <Loader size="sm" type="bars" aria-hidden="true" />
+                <Text role="status" size="sm" c="dimmeed">
+                  候補を取得中...
+                </Text>
+              </Group>
+            ) : (
+              drafts.map((draft) => (
+                <Paper key={draft.tempId} withBorder p="md" radius="md">
+                  <Text>{draft.title}</Text>
+                  <Text>{draft.description}</Text>
+                </Paper>
+              ))
+            )}
+          </Stack>
+
           <Group justify="space-between" pt="xs">
             <Button
               variant="light"
