@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   Alert,
   Box,
@@ -29,6 +29,9 @@ export const TodoTreeApp = () => {
   const [selectedParentId, setSelectedParentId] = useState<number | null>(null); 
   const [opened, { open, close }] = useDisclosure(false);
 
+  // タスク分解リクエストの通し番号。古いリクエストを区別するために使用。
+  const breakdownRequestId = useRef(0); 
+
   const {
     breakdownTodo,
     isPending: isPendingBreakdown,
@@ -48,16 +51,30 @@ export const TodoTreeApp = () => {
   };
 
   const handleBreakdown = async (parentId: number) => {
+    breakdownRequestId.current = breakdownRequestId.current + 1;
+    const requestId = breakdownRequestId.current;
+
     setSelectedParentId(parentId);
     open();
 
     try {
       const response = await breakdownTodo(parentId);
+
+      // キャンセルや次の取得で無効になった応答は下書きに反映しない。
+      if (requestId !== breakdownRequestId.current) {
+        return;
+      }
       initializeDrafts(response.subtasks);
     } catch {
       // useTodoBreakdown が保持するエラーをモーダルに表示する
     }
   } 
+
+  const handleCloseBreakdown = () => {
+    // モーダルを閉じる動作で通し番号を進める
+    breakdownRequestId.current = breakdownRequestId.current + 1;
+    close();
+  }
 
   // ローディング画面
   if (isLoading) {
@@ -151,7 +168,7 @@ export const TodoTreeApp = () => {
         </Stack>
         <TodoBreakdownModal
           opened={opened} 
-          onClose={close} 
+          onClose={handleCloseBreakdown} 
           onExitTransitionEnd={() => {
             setSelectedParentId(null);
             resetSubtaskEdit();
