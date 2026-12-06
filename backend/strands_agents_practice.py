@@ -9,6 +9,7 @@ env = environ.Env()
 environ.Env.read_env(os.path.join(os.path.dirname(__file__), ".env"))
 
 GEMINI_API_KEY = env("GEMINI_API_KEY")
+GEMINI_MODEL_ID = env("GEMINI_MODEL_ID", default="").strip()
 
 
 class SubTaskProposal(BaseModel):
@@ -35,9 +36,12 @@ def generate_subtask_proposals(
     if not GEMINI_API_KEY:
         raise ValueError("GEMINI_API_KEY が設定されていません。")
 
+    if not GEMINI_MODEL_ID:
+        raise ValueError("GEMINI_MODEL_ID が設定されていません。")
+
     model = GeminiModel(
         client_args={"api_key": GEMINI_API_KEY},
-        model_id="gemini-3.5-flash",
+        model_id=GEMINI_MODEL_ID,
     )
 
     agent = Agent(

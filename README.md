@@ -7,6 +7,10 @@ AIエージェント機能付き (予定) Todoアプリ (Django Ninja + Vite + M
 ``` bash
 cd backend
 ```
+- AIタスク分解を使う場合は、`backend/.env` の Gemini API キーに加えて、使用するモデルIDを `GEMINI_MODEL_ID` に設定する。
+```dotenv
+GEMINI_MODEL_ID=gemini-3.5-flash
+```
 - 開発サーバ起動
 ``` bash
 uv run python manage.py runserver
