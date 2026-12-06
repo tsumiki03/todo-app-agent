@@ -1,11 +1,12 @@
-import { Alert, Button, Group, Loader, Modal, Paper, Stack, Text } from "@mantine/core";
-import type { TodoTree, SubtaskDraft } from "../types";
+import { Alert, Button, Group, Loader, Modal, Paper, Stack, Text, Textarea, TextInput } from "@mantine/core";
+import type { TodoTree, SubtaskDraft, SubtaskProposal } from "../types";
 
 type TodoBreakdownModalProps = {
   opened: boolean;
   onClose: () => void;
   onExitTransitionEnd: () => void;
   onRetry: () => void;
+  onDraftChange: (tempId: string, fields: Partial<SubtaskProposal>) => void;
   parent: Pick<TodoTree, "id" | "title"> | undefined;
   drafts: SubtaskDraft[];
   isPendingBreakdown: boolean;
@@ -17,6 +18,7 @@ export const TodoBreakdownModal = ({
   onClose,
   onExitTransitionEnd,
   onRetry,
+  onDraftChange,
   parent,
   drafts,
   isPendingBreakdown,
@@ -50,8 +52,25 @@ export const TodoBreakdownModal = ({
                 )}
                 {drafts.map((draft) => (
                   <Paper key={draft.tempId} withBorder p="md" radius="md">
-                    <Text>{draft.title}</Text>
-                    <Text>{draft.description}</Text>
+                    <Stack gap="xs">
+                      <TextInput
+                        label="タイトル"
+                        value={draft.title}
+                        maxLength={200}
+                        onChange={(event) => {
+                          onDraftChange(draft.tempId, { title: event.currentTarget.value })
+                        }}
+                      />
+                      <Textarea
+                        label="説明"
+                        value={draft.description}
+                        onChange={(event) => {
+                          onDraftChange(draft.tempId, { description: event.currentTarget.value })
+                        }}
+                        autosize
+                        minRows={2}
+                      />
+                    </Stack>
                   </Paper>
                 ))}
               </>

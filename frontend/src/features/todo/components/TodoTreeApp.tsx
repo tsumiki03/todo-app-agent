@@ -41,6 +41,7 @@ export const TodoTreeApp = () => {
   const {
     drafts,
     initializeDrafts,
+    updateDraft,
     reset: resetSubtaskEdit
   } = useSubtaskEditor();
 
@@ -166,6 +167,8 @@ export const TodoTreeApp = () => {
                 </Paper>
               ))}
         </Stack>
+
+        {/* サブタスク候補取得、編集モーダル */}
         <TodoBreakdownModal
           opened={opened} 
           onClose={handleCloseBreakdown} 
@@ -178,6 +181,7 @@ export const TodoTreeApp = () => {
               void handleBreakdown(selectedParent.id);
             }
           }}
+          onDraftChange={updateDraft}
           parent={selectedParent}
           drafts={drafts}
           isPendingBreakdown={isPendingBreakdown}
