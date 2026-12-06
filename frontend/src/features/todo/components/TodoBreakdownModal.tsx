@@ -7,10 +7,14 @@ type TodoBreakdownModalProps = {
   onExitTransitionEnd: () => void;
   onRetry: () => void;
   onDraftChange: (tempId: string, fields: Partial<SubtaskProposal>) => void;
+  onSave: () => void;
+  canSaveSubtasks: boolean;
   parent: Pick<TodoTree, "id" | "title"> | undefined;
   drafts: SubtaskDraft[];
   isPendingBreakdown: boolean;
+  isSavingSubtasks: boolean;
   breakdownError: string | null;
+  saveSubtasksError: string | null;
 };
 
 export const TodoBreakdownModal = ({
@@ -19,10 +23,14 @@ export const TodoBreakdownModal = ({
   onExitTransitionEnd,
   onRetry,
   onDraftChange,
+  onSave,
+  canSaveSubtasks,
   parent,
   drafts,
   isPendingBreakdown,
+  isSavingSubtasks,
   breakdownError,
+  saveSubtasksError
 }: TodoBreakdownModalProps) => {
   return (
     <Modal
@@ -77,6 +85,12 @@ export const TodoBreakdownModal = ({
             )}
           </Stack>
 
+          {saveSubtasksError && (
+            <Alert color="red" title="サブタスクの登録に失敗しました。" role="alert">
+              {saveSubtasksError}
+            </Alert>
+          )}
+
           <Group justify="space-between" pt="xs">
             <Button variant="light" color="red" onClick={onClose}>
               キャンセル
@@ -84,7 +98,7 @@ export const TodoBreakdownModal = ({
             <Button variant="light" color="green" onClick={onRetry} disabled={isPendingBreakdown}>
               候補を再取得
             </Button>
-            <Button variant="light" color="blue" disabled={isPendingBreakdown}>
+            <Button variant="light" color="blue" onClick={onSave} disabled={isPendingBreakdown || isSavingSubtasks || !canSaveSubtasks}>
               登録
             </Button>
           </Group>

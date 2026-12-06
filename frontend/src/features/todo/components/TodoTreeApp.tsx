@@ -26,7 +26,9 @@ export const TodoTreeApp = () => {
   const { todoTrees, isLoading, error } = useTodoTree();
   const { addTodo, addError } = useTodoMutations();
 
+  // モーダルを開く対象の親タスクのID
   const [selectedParentId, setSelectedParentId] = useState<number | null>(null); 
+  // モーダルの開閉状態
   const [opened, { open, close }] = useDisclosure(false);
 
   // タスク分解リクエストの通し番号。古いリクエストを区別するために使用。
@@ -42,10 +44,24 @@ export const TodoTreeApp = () => {
     drafts,
     initializeDrafts,
     updateDraft,
+    saveSubtasks,
+    isPending: isSavingSubtasks,
+    error: saveSubtasksError,
     reset: resetSubtaskEdit
   } = useSubtaskEditor();
 
+  // モーダルを開く対象の親タスク
   const selectedParent = todoTrees.find((parent) => parent.id === selectedParentId);
+
+  // 下書きにタイトルが空欄のものがあるか
+  const hasBlankTitle = drafts.some((draft) => draft.title.trim() === "");
+
+  const canSaveSubtasks = 
+    selectedParent !== undefined &&
+    drafts.length > 0 &&
+    !hasBlankTitle &&
+    !isPendingBreakdown &&
+    !isSavingSubtasks;
 
   const handleAddTodo = async (title: string, description?: string): Promise<void> => {
     await addTodo(title, description);
@@ -75,6 +91,18 @@ export const TodoTreeApp = () => {
     // モーダルを閉じる動作で通し番号を進める
     breakdownRequestId.current = breakdownRequestId.current + 1;
     close();
+  }
+
+  const handleSaveSubtasks = async () => {
+    try {
+      if (selectedParent === undefined || !canSaveSubtasks) {
+        return;
+      }
+      await saveSubtasks(selectedParent.id);
+      close();
+    } catch {
+      // useSubtaskEditor が保持するエラーをモーダルに表示する
+    }
   }
 
   // ローディング画面
@@ -182,10 +210,14 @@ export const TodoTreeApp = () => {
             }
           }}
           onDraftChange={updateDraft}
+          onSave={handleSaveSubtasks}
+          canSaveSubtasks={canSaveSubtasks}
           parent={selectedParent}
           drafts={drafts}
           isPendingBreakdown={isPendingBreakdown}
+          isSavingSubtasks={isSavingSubtasks}
           breakdownError={breakdownError} 
+          saveSubtasksError={saveSubtasksError}
         />
       </Paper>
     </Container>
