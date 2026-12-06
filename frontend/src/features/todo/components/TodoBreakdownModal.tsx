@@ -100,7 +100,11 @@ export const TodoBreakdownModal = ({
             <Button variant="light" color="red" onClick={onClose} disabled={isSavingSubtasks}>
               キャンセル
             </Button>
-            <Button variant="light" color="green" onClick={onRetry} disabled={isPendingBreakdown || isSavingSubtasks}>
+            <Button 
+              variant="light" 
+              color="green" 
+              onClick={onRetry} 
+              disabled={isPendingBreakdown || isSavingSubtasks || !opened}>
               候補を再取得
             </Button>
             <Button

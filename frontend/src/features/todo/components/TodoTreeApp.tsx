@@ -57,6 +57,7 @@ export const TodoTreeApp = () => {
   const hasBlankTitle = drafts.some((draft) => draft.title.trim() === "");
 
   const canSaveSubtasks = 
+    opened &&
     selectedParent !== undefined &&
     drafts.length > 0 &&
     !hasBlankTitle &&
