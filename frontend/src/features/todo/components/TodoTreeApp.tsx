@@ -94,16 +94,19 @@ export const TodoTreeApp = () => {
   }
 
   const handleSaveSubtasks = async () => {
+    if (selectedParent === undefined || !canSaveSubtasks) {
+      return;
+    }
+
     try {
-      if (selectedParent === undefined || !canSaveSubtasks) {
-        return;
-      }
       await saveSubtasks(selectedParent.id);
-      close();
     } catch {
       // useSubtaskEditor が保持するエラーをモーダルに表示する
+      return;
     }
-  }
+
+    handleCloseBreakdown();
+  };
 
   // ローディング画面
   if (isLoading) {
