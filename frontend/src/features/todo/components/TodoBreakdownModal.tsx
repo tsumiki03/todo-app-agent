@@ -1,4 +1,5 @@
 import {
+    Alert,
   Button, 
   Group,
   Loader,
@@ -48,6 +49,10 @@ export const TodoBreakdownModal = ({
                   候補を取得中...
                 </Text>
               </Group>
+            ) : breakdownError ? (
+              <Alert color="red" title="候補を取得できませんでした" role="alert">
+                {breakdownError}
+              </Alert>
             ) : (
               drafts.map((draft) => (
                 <Paper key={draft.tempId} withBorder p="md" radius="md">
