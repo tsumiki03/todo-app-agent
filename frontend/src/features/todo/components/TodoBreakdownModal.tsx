@@ -103,7 +103,13 @@ export const TodoBreakdownModal = ({
             <Button variant="light" color="green" onClick={onRetry} disabled={isPendingBreakdown || isSavingSubtasks}>
               候補を再取得
             </Button>
-            <Button variant="light" color="blue" onClick={onSave} disabled={isPendingBreakdown || isSavingSubtasks || !canSaveSubtasks}>
+            <Button
+              variant="light" 
+              color="blue" 
+              onClick={onSave} 
+              disabled={isPendingBreakdown || isSavingSubtasks || !canSaveSubtasks}
+              loading={isSavingSubtasks}
+              >
               登録
             </Button>
           </Group>
