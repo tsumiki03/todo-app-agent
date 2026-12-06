@@ -38,6 +38,9 @@ export const TodoBreakdownModal = ({
       onClose={onClose}
       onExitTransitionEnd={onExitTransitionEnd}
       title="AIタスク分解"
+      withCloseButton={!isSavingSubtasks}
+      closeOnEscape={false}
+      closeOnClickOutside={false}
     >
       {parent && (
         <>
@@ -64,6 +67,7 @@ export const TodoBreakdownModal = ({
                       <TextInput
                         label="タイトル"
                         value={draft.title}
+                        disabled={isSavingSubtasks}
                         maxLength={200}
                         onChange={(event) => {
                           onDraftChange(draft.tempId, { title: event.currentTarget.value })
@@ -72,6 +76,7 @@ export const TodoBreakdownModal = ({
                       <Textarea
                         label="説明"
                         value={draft.description}
+                        disabled={isSavingSubtasks}
                         onChange={(event) => {
                           onDraftChange(draft.tempId, { description: event.currentTarget.value })
                         }}
@@ -92,10 +97,10 @@ export const TodoBreakdownModal = ({
           )}
 
           <Group justify="space-between" pt="xs">
-            <Button variant="light" color="red" onClick={onClose}>
+            <Button variant="light" color="red" onClick={onClose} disabled={isSavingSubtasks}>
               キャンセル
             </Button>
-            <Button variant="light" color="green" onClick={onRetry} disabled={isPendingBreakdown}>
+            <Button variant="light" color="green" onClick={onRetry} disabled={isPendingBreakdown || isSavingSubtasks}>
               候補を再取得
             </Button>
             <Button variant="light" color="blue" onClick={onSave} disabled={isPendingBreakdown || isSavingSubtasks || !canSaveSubtasks}>
