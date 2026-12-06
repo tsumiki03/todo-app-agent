@@ -1,5 +1,8 @@
+import { useState, useRef } from "react";
 import {
   Alert,
+  Box,
+  Button,
   Center,
   Container,
   Divider,
@@ -9,18 +12,101 @@ import {
   Text,
   Title,
 } from "@mantine/core";
-import { WarningCircleIcon } from "@phosphor-icons/react";
+import { useDisclosure } from "@mantine/hooks";
+import { WarningCircleIcon, RobotIcon } from "@phosphor-icons/react";
 import { useTodoTree } from "../hooks/useTodoTree";
 import { useTodoMutations } from "../hooks/useTodoMutations";
 import { TodoInput } from "./TodoInput";
 import { TodoTreeRow } from "./TodoTreeRow";
+import { TodoBreakdownModal } from "./TodoBreakdownModal";
+import { useTodoBreakdown } from "../hooks/useTodoBreakdown";
+import { useSubtaskEditor } from "../hooks/useSubtaskEditor";
 
 export const TodoTreeApp = () => {
   const { todoTrees, isLoading, error } = useTodoTree();
   const { addTodo, addError } = useTodoMutations();
 
+  // モーダルを開く対象の親タスクのID
+  const [selectedParentId, setSelectedParentId] = useState<number | null>(null);
+  // モーダルの開閉状態
+  const [opened, { open, close }] = useDisclosure(false);
+
+  // タスク分解リクエストの通し番号。古いリクエストを区別するために使用。
+  const breakdownRequestId = useRef(0);
+
+  const {
+    breakdownTodo,
+    isPending: isPendingBreakdown,
+    error: breakdownError,
+  } = useTodoBreakdown();
+
+  const {
+    drafts,
+    initializeDrafts,
+    updateDraft,
+    saveSubtasks,
+    isPending: isSavingSubtasks,
+    error: saveSubtasksError,
+    reset: resetSubtaskEdit,
+  } = useSubtaskEditor();
+
+  // モーダルを開く対象の親タスク
+  const selectedParent = todoTrees.find((parent) => parent.id === selectedParentId);
+
+  // 下書きにタイトルが空欄のものがあるか
+  const hasBlankTitle = drafts.some((draft) => draft.title.trim() === "");
+
+  const canSaveSubtasks =
+    opened &&
+    selectedParent !== undefined &&
+    drafts.length > 0 &&
+    !hasBlankTitle &&
+    !isPendingBreakdown &&
+    !isSavingSubtasks;
+
   const handleAddTodo = async (title: string, description?: string): Promise<void> => {
     await addTodo(title, description);
+  };
+
+  const handleBreakdown = async (parentId: number) => {
+    breakdownRequestId.current = breakdownRequestId.current + 1;
+    const requestId = breakdownRequestId.current;
+
+    setSelectedParentId(parentId);
+    open();
+
+    try {
+      const response = await breakdownTodo(parentId);
+
+      // キャンセルや次の取得で無効になった応答は下書きに反映しない。
+      if (requestId !== breakdownRequestId.current) {
+        return;
+      }
+      initializeDrafts(response.subtasks);
+    } catch {
+      // useTodoBreakdown が保持するエラーをモーダルに表示する
+    }
+  };
+
+  const handleCloseBreakdown = () => {
+    // キャンセル後に届いた取得結果を反映しないよう、閉じ始める時点で無効にする。
+    breakdownRequestId.current = breakdownRequestId.current + 1;
+    close();
+  };
+
+  const handleSaveSubtasks = async () => {
+    if (selectedParent === undefined || !canSaveSubtasks) {
+      return;
+    }
+
+    try {
+      await saveSubtasks(selectedParent.id);
+    } catch {
+      // useSubtaskEditor が保持するエラーをモーダルに表示する
+      return;
+    }
+
+    handleCloseBreakdown();
   };
 
   // ローディング画面
@@ -100,9 +186,44 @@ export const TodoTreeApp = () => {
                       ))}
                     </Stack>
                   )}
+                  <Box style={{ display: "flex", justifyContent: "center" }} pt="xs">
+                    <Button
+                      justify="center"
+                      variant="light"
+                      leftSection={<RobotIcon size={20} />}
+                      onClick={() => handleBreakdown(parent.id)}
+                    >
+                      AIタスク分解
+                    </Button>
+                  </Box>
                 </Paper>
               ))}
         </Stack>
+
+        {/* サブタスク候補取得、編集モーダル */}
+        <TodoBreakdownModal
+          opened={opened}
+          onClose={handleCloseBreakdown}
+          onExitTransitionEnd={() => {
+            // 閉じるアニメーション中も親タイトルと候補を表示するため、終了後に初期化する。
+            setSelectedParentId(null);
+            resetSubtaskEdit();
+          }}
+          onRetry={() => {
+            if (selectedParent) {
+              void handleBreakdown(selectedParent.id);
+            }
+          }}
+          onDraftChange={updateDraft}
+          onSave={handleSaveSubtasks}
+          canSaveSubtasks={canSaveSubtasks}
+          parent={selectedParent}
+          drafts={drafts}
+          isPendingBreakdown={isPendingBreakdown}
+          isSavingSubtasks={isSavingSubtasks}
+          breakdownError={breakdownError}
+          saveSubtasksError={saveSubtasksError}
+        />
       </Paper>
     </Container>
   );
