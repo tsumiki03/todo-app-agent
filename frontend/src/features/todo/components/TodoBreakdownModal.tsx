@@ -1,4 +1,15 @@
-import { Alert, Button, Group, Loader, Modal, Paper, Stack, Text, Textarea, TextInput } from "@mantine/core";
+import {
+  Alert,
+  Button,
+  Group,
+  Loader,
+  Modal,
+  Paper,
+  Stack,
+  Text,
+  Textarea,
+  TextInput,
+} from "@mantine/core";
 import type { TodoTree, SubtaskDraft, SubtaskProposal } from "../types";
 
 type TodoBreakdownModalProps = {
@@ -30,7 +41,7 @@ export const TodoBreakdownModal = ({
   isPendingBreakdown,
   isSavingSubtasks,
   breakdownError,
-  saveSubtasksError
+  saveSubtasksError,
 }: TodoBreakdownModalProps) => {
   return (
     <Modal
@@ -75,7 +86,7 @@ export const TodoBreakdownModal = ({
                         disabled={isSavingSubtasks}
                         maxLength={200}
                         onChange={(event) => {
-                          onDraftChange(draft.tempId, { title: event.currentTarget.value })
+                          onDraftChange(draft.tempId, { title: event.currentTarget.value });
                         }}
                       />
                       <Textarea
@@ -83,7 +94,7 @@ export const TodoBreakdownModal = ({
                         value={draft.description}
                         disabled={isSavingSubtasks}
                         onChange={(event) => {
-                          onDraftChange(draft.tempId, { description: event.currentTarget.value })
+                          onDraftChange(draft.tempId, { description: event.currentTarget.value });
                         }}
                         autosize
                         minRows={2}
@@ -105,20 +116,21 @@ export const TodoBreakdownModal = ({
             <Button variant="light" color="red" onClick={onClose} disabled={isSavingSubtasks}>
               キャンセル
             </Button>
-            <Button 
-              variant="light" 
-              color="green" 
-              onClick={onRetry} 
-              disabled={isPendingBreakdown || isSavingSubtasks || !opened}>
+            <Button
+              variant="light"
+              color="green"
+              onClick={onRetry}
+              disabled={isPendingBreakdown || isSavingSubtasks || !opened}
+            >
               候補を再取得
             </Button>
             <Button
-              variant="light" 
-              color="blue" 
-              onClick={onSave} 
+              variant="light"
+              color="blue"
+              onClick={onSave}
               disabled={isPendingBreakdown || isSavingSubtasks || !canSaveSubtasks}
               loading={isSavingSubtasks}
-              >
+            >
               登録
             </Button>
           </Group>

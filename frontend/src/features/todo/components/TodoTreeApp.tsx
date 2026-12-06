@@ -27,19 +27,19 @@ export const TodoTreeApp = () => {
   const { addTodo, addError } = useTodoMutations();
 
   // モーダルを開く対象の親タスクのID
-  const [selectedParentId, setSelectedParentId] = useState<number | null>(null); 
+  const [selectedParentId, setSelectedParentId] = useState<number | null>(null);
   // モーダルの開閉状態
   const [opened, { open, close }] = useDisclosure(false);
 
   // タスク分解リクエストの通し番号。古いリクエストを区別するために使用。
-  const breakdownRequestId = useRef(0); 
+  const breakdownRequestId = useRef(0);
 
   const {
     breakdownTodo,
     isPending: isPendingBreakdown,
     error: breakdownError,
   } = useTodoBreakdown();
-  
+
   const {
     drafts,
     initializeDrafts,
@@ -47,7 +47,7 @@ export const TodoTreeApp = () => {
     saveSubtasks,
     isPending: isSavingSubtasks,
     error: saveSubtasksError,
-    reset: resetSubtaskEdit
+    reset: resetSubtaskEdit,
   } = useSubtaskEditor();
 
   // モーダルを開く対象の親タスク
@@ -56,7 +56,7 @@ export const TodoTreeApp = () => {
   // 下書きにタイトルが空欄のものがあるか
   const hasBlankTitle = drafts.some((draft) => draft.title.trim() === "");
 
-  const canSaveSubtasks = 
+  const canSaveSubtasks =
     opened &&
     selectedParent !== undefined &&
     drafts.length > 0 &&
@@ -86,13 +86,13 @@ export const TodoTreeApp = () => {
     } catch {
       // useTodoBreakdown が保持するエラーをモーダルに表示する
     }
-  } 
+  };
 
   const handleCloseBreakdown = () => {
     // モーダルを閉じる動作で通し番号を進める
     breakdownRequestId.current = breakdownRequestId.current + 1;
     close();
-  }
+  };
 
   const handleSaveSubtasks = async () => {
     if (selectedParent === undefined || !canSaveSubtasks) {
@@ -202,8 +202,8 @@ export const TodoTreeApp = () => {
 
         {/* サブタスク候補取得、編集モーダル */}
         <TodoBreakdownModal
-          opened={opened} 
-          onClose={handleCloseBreakdown} 
+          opened={opened}
+          onClose={handleCloseBreakdown}
           onExitTransitionEnd={() => {
             setSelectedParentId(null);
             resetSubtaskEdit();
@@ -220,7 +220,7 @@ export const TodoTreeApp = () => {
           drafts={drafts}
           isPendingBreakdown={isPendingBreakdown}
           isSavingSubtasks={isSavingSubtasks}
-          breakdownError={breakdownError} 
+          breakdownError={breakdownError}
           saveSubtasksError={saveSubtasksError}
         />
       </Paper>
