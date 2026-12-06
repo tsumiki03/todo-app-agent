@@ -61,6 +61,11 @@ export const TodoBreakdownModal = ({
                     {breakdownError}
                   </Alert>
                 )}
+                {!breakdownError && drafts.length === 0 && (
+                  <Text size="sm" c="dimmed" role="status">
+                    サブタスクの候補がありませんでした。
+                  </Text>
+                )}
                 {drafts.map((draft) => (
                   <Paper key={draft.tempId} withBorder p="md" radius="md">
                     <Stack gap="xs">
