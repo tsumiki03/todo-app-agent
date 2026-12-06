@@ -1,5 +1,6 @@
 import os
 from datetime import datetime
+from django.conf import settings
 from django.utils import timezone
 from strands import Agent
 from strands.models.gemini import GeminiModel
@@ -18,12 +19,16 @@ def generate_subtask_proposals(
     if not GEMINI_API_KEY:
         raise ValueError("GEMINI_API_KEY が設定されていません。")
 
+    model_id = settings.GEMINI_MODEL_ID
+    if not model_id:
+        raise ValueError("GEMINI_MODEL_ID が設定されていません。")
+
     local_created_at = timezone.localtime(created_at)
     formatted_created_at = local_created_at.strftime("%Y年%m月%d日 %H:%M")
 
     model = GeminiModel(
         client_args={"api_key": GEMINI_API_KEY},
-        model_id="gemini-3.5-flash",
+        model_id=model_id,
     )
 
     agent = Agent(

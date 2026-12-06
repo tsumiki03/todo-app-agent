@@ -1,9 +1,39 @@
-from django.test import TestCase
+from unittest.mock import patch
+
+from django.test import SimpleTestCase, TestCase, override_settings
+from django.utils import timezone
 from ninja.testing import TestClient
 from .api import router
 from .models import Todo
+from .services import generate_subtask_proposals
 
 # Create your tests here.
+
+
+class GeminiModelConfigurationTests(SimpleTestCase):
+    @override_settings(GEMINI_MODEL_ID="test-gemini-model")
+    @patch("todo.services.GEMINI_API_KEY", "test-api-key")
+    @patch("todo.services.Agent")
+    @patch("todo.services.GeminiModel")
+    def test_passes_configured_model_id_to_gemini(self, gemini_model, agent):
+        generate_subtask_proposals("テストタスク", "", timezone.now())
+
+        gemini_model.assert_called_once_with(
+            client_args={"api_key": "test-api-key"},
+            model_id="test-gemini-model",
+        )
+        self.assertIs(agent.call_args.kwargs["model"], gemini_model.return_value)
+
+    @override_settings(GEMINI_MODEL_ID="")
+    @patch("todo.services.GEMINI_API_KEY", "test-api-key")
+    @patch("todo.services.GeminiModel")
+    def test_reports_missing_model_id_before_creating_gemini_client(self, gemini_model):
+        with self.assertRaisesMessage(
+            ValueError, "GEMINI_MODEL_ID が設定されていません。"
+        ):
+            generate_subtask_proposals("テストタスク", "", timezone.now())
+
+        gemini_model.assert_not_called()
 
 
 class HealthCheckTest(TestCase):
