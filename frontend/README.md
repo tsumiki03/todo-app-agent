@@ -1,32 +1,29 @@
-# React + TypeScript + Vite
+# フロントエンド
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React、TypeScript、Vite、Mantineを使ったTodoアプリの画面です。
 
-Currently, two official plugins are available:
+## 起動
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Node.js 24とpnpmが必要です。`frontend` ディレクトリで実行します。
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+pnpm install --frozen-lockfile
+pnpm dev --port 5173 --strictPort
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+ブラウザーで http://localhost:5173 を開きます。既定では `.env.development` の `VITE_ENABLE_MOCK=true` により、MSWがモックAPIを提供します。
+
+実際のAPIを使う場合は、[バックエンド](../backend/README.md)を起動し、フロントエンドを以下で起動します。接続先は `VITE_API_BASE_URL` で、開発時の既定値は `http://localhost:8000` です。
+
+```bash
+VITE_ENABLE_MOCK=false pnpm dev --port 5173 --strictPort
+```
+
+## 検証
+
+```bash
+pnpm test:run
+pnpm exec tsc --project tsconfig.app.json --noEmit --incremental false
+pnpm lint
+pnpm format:check
+```
