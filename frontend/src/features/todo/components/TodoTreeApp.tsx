@@ -173,6 +173,11 @@ export const TodoTreeApp = () => {
             setSelectedParentId(null);
             resetSubtaskEdit();
           }}
+          onRetry={() => {
+            if (selectedParent) {
+              void handleBreakdown(selectedParent.id);
+            }
+          }}
           parent={selectedParent}
           drafts={drafts}
           isPendingBreakdown={isPendingBreakdown}

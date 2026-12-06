@@ -15,6 +15,7 @@ type TodoBreakdownModalProps =
   opened: boolean;
   onClose: () => void;
   onExitTransitionEnd: () => void;
+  onRetry: () => void;
   parent: Pick<TodoTree, "id" | "title"> | undefined;
   drafts: SubtaskDraft[]; 
   isPendingBreakdown: boolean;
@@ -25,6 +26,7 @@ export const TodoBreakdownModal = ({
   opened,
   onClose,
   onExitTransitionEnd,
+  onRetry,
   parent,
   drafts,
   isPendingBreakdown,
@@ -73,7 +75,16 @@ export const TodoBreakdownModal = ({
             </Button>
             <Button
               variant="light"
+              color="green"
+              onClick={onRetry}
+              disabled={isPendingBreakdown}
+            >
+              候補を再取得
+            </Button>
+            <Button
+              variant="light"
               color="blue"
+              disabled={isPendingBreakdown}
             >
               登録
             </Button>
