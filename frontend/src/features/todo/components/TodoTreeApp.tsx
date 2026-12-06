@@ -89,7 +89,7 @@ export const TodoTreeApp = () => {
   };
 
   const handleCloseBreakdown = () => {
-    // モーダルを閉じる動作で通し番号を進める
+    // キャンセル後に届いた取得結果を反映しないよう、閉じ始める時点で無効にする。
     breakdownRequestId.current = breakdownRequestId.current + 1;
     close();
   };
@@ -205,6 +205,7 @@ export const TodoTreeApp = () => {
           opened={opened}
           onClose={handleCloseBreakdown}
           onExitTransitionEnd={() => {
+            // 閉じるアニメーション中も親タイトルと候補を表示するため、終了後に初期化する。
             setSelectedParentId(null);
             resetSubtaskEdit();
           }}
