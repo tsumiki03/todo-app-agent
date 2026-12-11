@@ -1,0 +1,20 @@
+[_]
+schema-version = "0.2"
+
+[io.buildpacks]
+builder = "paketobuildpacks/builder-jammy-base"
+
+include = [
+    "/.python-version",
+    "/Procfile",
+    "/README.md",
+    "/pyproject.toml",
+    "/uv.lock",
+    "/manage.py",
+    "/config/**/*.py",
+    "/todo/**/*.py",
+]
+
+[[io.buildpacks.build.env]]
+name = "BP_CPYTHON_VERSION"
+value = "3.13.*"
