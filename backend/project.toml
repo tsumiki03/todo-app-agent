@@ -15,6 +15,13 @@ include = [
     "/todo/**/*.py",
 ]
 
+[[io.buildpacks.post.group]]
+uri = "docker://paketobuildpacks/image-labels"
+
 [[io.buildpacks.build.env]]
 name = "BP_CPYTHON_VERSION"
 value = "3.13.*"
+
+[[io.buildpacks.build.env]]
+name = "BP_OCI_SOURCE"
+value = "https://github.com/tsumiki03/todo-app-agent"
