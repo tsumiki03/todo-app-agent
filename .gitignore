@@ -250,3 +250,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+
+# --- Kubernetes ---
+/k8s/local/
