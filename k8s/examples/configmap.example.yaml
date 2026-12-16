@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: todo-backend-config
+  namespace: todo-app-agent
+  labels:
+    app.kubernetes.io/name: todo-app-agent
+    app.kubernetes.io/component: backend
+data:
+  ALLOWED_HOSTS: "localhost,127.0.0.1,todo.example.com"
+  SQLITE_PATH: "/data/db.sqlite3"
+  GEMINI_MODEL_ID: ""
