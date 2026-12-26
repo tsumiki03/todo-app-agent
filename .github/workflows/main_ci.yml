@@ -54,6 +54,9 @@ jobs:
   # 変更のない側のCIはスキップされるため、集約ジョブの成功を明示的に確認する。
   frontend-image:
     needs: [changes, ci-status-check]
+    permissions:
+      contents: read
+      packages: write
     if: >-
       ${{ !cancelled() &&
           github.event_name == 'push' &&
@@ -64,6 +67,9 @@ jobs:
 
   backend-image:
     needs: [changes, ci-status-check]
+    permissions:
+      contents: read
+      packages: write
     if: >-
       ${{ !cancelled() &&
           github.event_name == 'push' &&

@@ -2,13 +2,22 @@ name: Backend Image
 
 on:
   workflow_call:
+    outputs:
+      image-tag:
+        value: ${{ jobs.build-backend.outputs.image-tag }}
+      digest:
+        value: ${{ jobs.build-backend.outputs.digest }}
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
   build-backend:
     runs-on: ubuntu-latest
+    outputs:
+      image-tag: ${{ steps.publish.outputs.image-tag }}
+      digest: ${{ steps.publish.outputs.digest }}
     env:
       IMAGE_NAME: ghcr.io/tsumiki03/todo-app-agent-backend
 
@@ -57,3 +66,30 @@ jobs:
           ignore-unfixed: "false"
           # 脆弱性の検出は報告に留め、検査自体のエラーはジョブに伝える。
           exit-code: "0"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish backend image and verify digest
+        id: publish
+        shell: bash
+        run: |
+          image_tag="build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}-${GITHUB_SHA:0:7}"
+          image_ref="${IMAGE_NAME}:${image_tag}"
+
+          docker tag "${IMAGE_NAME}:candidate" "$image_ref"
+          docker push "$image_ref"
+
+          # GHCR上のマニフェストからデプロイ用のdigestを取得する。
+          digest=$(docker buildx imagetools inspect "$image_ref" --format '{{.Manifest.Digest}}')
+          if [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::Invalid manifest digest for $image_ref"
+            exit 1
+          fi
+
+          echo "image-tag=$image_tag" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
