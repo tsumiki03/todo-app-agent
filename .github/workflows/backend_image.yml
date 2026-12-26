@@ -42,3 +42,18 @@ jobs:
               .Config.Labels["org.opencontainers.image.source"] == $source and
               .Config.Labels["org.opencontainers.image.revision"] == $revision
             '
+
+      - name: Scan backend image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_IMAGE_SRC: docker
+        with:
+          version: "v0.77.0"
+          scan-type: image
+          image-ref: ${{ env.IMAGE_NAME }}:candidate
+          scanners: vuln
+          severity: MEDIUM,HIGH,CRITICAL
+          format: table
+          ignore-unfixed: "false"
+          # 脆弱性の検出は報告に留め、検査自体のエラーはジョブに伝える。
+          exit-code: "0"
