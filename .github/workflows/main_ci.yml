@@ -21,10 +21,12 @@ jobs:
             frontend:
               - "frontend/**"
               - ".github/workflows/frontend_ci.yml"
+              - ".github/workflows/frontend_image.yml"
               - ".github/workflows/main_ci.yml"
             backend:
               - "backend/**"
               - ".github/workflows/backend_ci.yml"
+              - ".github/workflows/backend_image.yml"
               - ".github/workflows/main_ci.yml"
 
   frontend-ci:
@@ -38,7 +40,7 @@ jobs:
     uses: ./.github/workflows/backend_ci.yml
 
   ci-status-check:
-    needs: [frontend-ci, backend-ci]
+    needs: [changes, frontend-ci, backend-ci]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -48,3 +50,24 @@ jobs:
             exit 1
           fi
           echo "All tests and lint passed."
+
+  # 変更のない側のCIはスキップされるため、集約ジョブの成功を明示的に確認する。
+  frontend-image:
+    needs: [changes, ci-status-check]
+    if: >-
+      ${{ !cancelled() &&
+          github.event_name == 'push' &&
+          github.ref == 'refs/heads/main' &&
+          needs.ci-status-check.result == 'success' &&
+          needs.changes.outputs.frontend == 'true' }}
+    uses: ./.github/workflows/frontend_image.yml
+
+  backend-image:
+    needs: [changes, ci-status-check]
+    if: >-
+      ${{ !cancelled() &&
+          github.event_name == 'push' &&
+          github.ref == 'refs/heads/main' &&
+          needs.ci-status-check.result == 'success' &&
+          needs.changes.outputs.backend == 'true' }}
+    uses: ./.github/workflows/backend_image.yml
