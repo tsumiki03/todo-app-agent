@@ -1,0 +1,44 @@
+name: Backend Image
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build-backend:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE_NAME: ghcr.io/tsumiki03/todo-app-agent-backend
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pack CLI
+        uses: buildpacks/github-actions/setup-pack@3d42c111a89b2059e8983a62f5c8203d02fe172e # v6.3.0
+        with:
+          pack-version: "0.40.10"
+
+      - name: Build backend image
+        run: |
+          pack build "${IMAGE_NAME}:candidate" \
+            --path backend \
+            --default-process web \
+            --platform linux/amd64 \
+            --env "BP_OCI_REVISION=${GITHUB_SHA}"
+
+      - name: Verify backend image metadata
+        shell: bash
+        run: |
+          docker image inspect "${IMAGE_NAME}:candidate" |
+            jq -e --arg source "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" --arg revision "$GITHUB_SHA" '
+              .[0] |
+              .Os == "linux" and
+              .Architecture == "amd64" and
+              .Config.Labels["org.opencontainers.image.source"] == $source and
+              .Config.Labels["org.opencontainers.image.revision"] == $revision
+            '
