@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: migrate
-          image: ghcr.io/tsumiki03/todo-app-agent-backend@sha256:f53a1c80ff508205c86d79bfda7e9deffd9c32afca2db74bfc37b9859a958ab3
+          image: ghcr.io/tsumiki03/todo-app-agent-backend@sha256:6f145ba0b2ac325c27afd8452ff266b39582797e319b47c031adc326205d3840
           command: ["/cnb/process/migrate"]
           securityContext:
             allowPrivilegeEscalation: false
