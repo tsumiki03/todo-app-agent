@@ -77,3 +77,27 @@ jobs:
           needs.ci-status-check.result == 'success' &&
           needs.changes.outputs.backend == 'true' }}
     uses: ./.github/workflows/backend_image.yml
+
+  update-frontend-manifests:
+    needs: frontend-image
+    if: ${{ !cancelled() && needs.frontend-image.result == 'success' }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/update_manifests.yml
+    with:
+      component: frontend
+      image-tag: ${{ needs.frontend-image.outputs.image-tag }}
+      digest: ${{ needs.frontend-image.outputs.digest }}
+
+  update-backend-manifests:
+    needs: backend-image
+    if: ${{ !cancelled() && needs.backend-image.result == 'success' }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/update_manifests.yml
+    with:
+      component: backend
+      image-tag: ${{ needs.backend-image.outputs.image-tag }}
+      digest: ${{ needs.backend-image.outputs.digest }}

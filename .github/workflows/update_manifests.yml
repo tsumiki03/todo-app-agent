@@ -1,0 +1,130 @@
+name: Update Kubernetes manifests
+
+on:
+  workflow_call:
+    inputs:
+      component:
+        type: string
+        required: true
+      image-tag:
+        type: string
+        required: true
+      digest:
+        type: string
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: update-manifests-${{ inputs.component }}
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Update and verify image digests
+        id: update
+        shell: bash
+        env:
+          COMPONENT: ${{ inputs.component }}
+          IMAGE_TAG: ${{ inputs.image-tag }}
+          DIGEST: ${{ inputs.digest }}
+        run: |
+          case "$COMPONENT" in
+            backend)
+              name=Backend
+              files=(k8s/manifests/backend/deployment.yaml k8s/jobs/migration-job.yaml)
+              ;;
+            frontend)
+              name=Frontend
+              files=(k8s/manifests/frontend/deployment.yaml)
+              ;;
+            *) echo "::error::Invalid component"; exit 1 ;;
+          esac
+
+          if [[ ! "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ || ! "$IMAGE_TAG" =~ ^build-[0-9]+-[0-9]+-[0-9a-f]{7}$ ]]; then
+            echo "::error::Invalid digest or image tag"
+            exit 1
+          fi
+
+          # 変更前に全ファイルを確認し、BackendとMigration Jobの不一致も検出する。
+          pattern="^([[:blank:]]*image: +ghcr[.]io/tsumiki03/todo-app-agent-${COMPONENT}@)(sha256:[0-9a-f]{64})$"
+          previous=""
+          for file in "${files[@]}"; do
+            current=$(sed -nE "s|$pattern|\\2|p" "$file")
+            if [[ ! "$current" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+              echo "::error file=$file::Expected exactly one matching image"
+              exit 1
+            fi
+            if [[ -n "$previous" && "$previous" != "$current" ]]; then
+              echo "::error::Backend and migration digests differ"
+              exit 1
+            fi
+            previous="$current"
+          done
+
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "paths=$(IFS=,; echo "${files[*]}")" >> "$GITHUB_OUTPUT"
+          if [[ "$previous" == "$DIGEST" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          for file in "${files[@]}"; do
+            sed -i -E "s|$pattern|\\1$DIGEST|" "$file"
+            updated=$(sed -nE "s|$pattern|\\2|p" "$file")
+            if [[ "$updated" != "$DIGEST" ]]; then
+              echo "::error file=$file::Unexpected image digest"
+              exit 1
+            fi
+          done
+          git diff --check
+          # 対象ごとにimage行の削除・追加が1行ずつであることを確認する。
+          for file in "${files[@]}"; do
+            if [[ "$(git diff --numstat -- "$file")" != $'1\t1\t'"$file" ]]; then
+              echo "::error file=$file::Unexpected manifest changes"
+              exit 1
+            fi
+          done
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update pull request
+        if: steps.update.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          base: main
+          branch: automation/update-${{ inputs.component }}-image
+          add-paths: ${{ steps.update.outputs.paths }}
+          commit-message: ${{ steps.update.outputs.name }}イメージを ${{ inputs.image-tag }} に更新する
+          title: ${{ steps.update.outputs.name }}イメージを ${{ inputs.image-tag }} に更新する
+          body: |
+            ## 概要
+            ${{ steps.update.outputs.name }}のコンテナイメージを更新します。
+
+            | 項目 | 内容 |
+            |---|---|
+            | Image | `ghcr.io/tsumiki03/todo-app-agent-${{ inputs.component }}` |
+            | Tag | `${{ inputs.image-tag }}` |
+            | Digest | `${{ inputs.digest }}` |
+            | ビルド元 | [${{ github.sha }}](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}) |
+            | GitHub Actions | [Run #${{ github.run_number }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}) |
+
+            ## 更新対象
+            - `k8s/manifests/${{ inputs.component }}/deployment.yaml`
+            ${{ inputs.component == 'backend' && '- `k8s/jobs/migration-job.yaml`' || '' }}
+
+            ## 確認事項
+            - [ ] タグとビルド元コミットが意図した更新対象か確認
+            - [ ] GitHub ActionsのTrivy検査結果を確認
+            - [ ] マニフェストの差分を確認
+            ${{ inputs.component == 'backend' && '- [ ] DBマイグレーションの必要性を確認' || '' }}
