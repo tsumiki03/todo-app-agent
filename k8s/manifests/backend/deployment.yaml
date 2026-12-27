@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: backend
-          image: ghcr.io/tsumiki03/todo-app-agent-backend@sha256:e2cee9dc1947a3773e939147c1e8a61a4bc3d716a30d46a97288c48a7b9cf9ef
+          image: ghcr.io/tsumiki03/todo-app-agent-backend@sha256:f53a1c80ff508205c86d79bfda7e9deffd9c32afca2db74bfc37b9859a958ab3
           ports:
             - name: http
               containerPort: 8000
