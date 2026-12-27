@@ -30,6 +30,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # 開発用を含む全件を定期メンテナンス用に表示する。
+      - name: Report all dependency vulnerabilities
+        continue-on-error: true
+        run: pnpm audit
+
+      - name: Check critical production vulnerabilities
+        run: pnpm audit --prod --audit-level critical --ignore-registry-errors
+
       - name: Lint check
         run: pnpm lint
 
