@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: frontend
-          image: ghcr.io/tsumiki03/todo-app-agent-frontend@sha256:c55618d2ebb7c588d0d818a77b1922e9d6b79e967218b6ab7d39e8a78c344cc7
+          image: ghcr.io/tsumiki03/todo-app-agent-frontend@sha256:202f034e91eb4a0910ec1b7dabe6ed5cced93254142fb4fe1a48f7ee2f101e23
           ports:
             - name: http
               containerPort: 8080
