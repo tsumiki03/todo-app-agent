@@ -11,7 +11,6 @@ dependencies = [
     "django-ninja>=1.6.2",
     "gunicorn>=27.0.1",
     "pydantic>=2.13.3",
-    "strands-agents-tools>=0.8.6",
     "strands-agents[gemini]>=1.52.0",
 ]
 
