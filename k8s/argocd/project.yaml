@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: todo-app-agent
+  namespace: argocd
+spec:
+  sourceRepos:
+    - https://github.com/tsumiki03/todo-app-agent.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: todo-app-agent
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: PersistentVolumeClaim
