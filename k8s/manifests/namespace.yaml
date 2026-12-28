@@ -4,3 +4,5 @@ metadata:
   name: todo-app-agent
   labels:
     app.kubernetes.io/name: todo-app-agent
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
